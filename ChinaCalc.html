@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор доставки Китай-Беларусь</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .section-title {
+            background-color: #eee;
+            padding: 8px;
+            margin: 20px -25px;
+            text-align: center;
+            font-weight: bold;
+            color: #444;
+        }
+        .result-box {
+            background-color: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .result-total {
+            border-top: 2px solid #4caf50;
+            padding-top: 10px;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #2e7d32;
+        }
+        .profit-highlight {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        .tax-row {
+            color: #e65100;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Доставка из Китая в РБ</h2>
+
+    <!-- ВХОДНЫЕ ДАННЫЕ -->
+    <div class="input-group">
+        <label>Вес товара (кг):</label>
+        <input type="number" id="weight" placeholder="Например: 5" value="10">
+    </div>
+    <div class="input-group">
+        <label>Стоимость товара (¥):</label>
+        <input type="number" id="goodsCost" placeholder="Например: 500" value="1000">
+    </div>
+
+    <!-- СЕБЕСТОИМОСТЬ (ВАШИ РАСХОДЫ) -->
+    <div class="section-title">Ваши расходы (Себестоимость)</div>
+    
+    <div class="input-group">
+        <label>Себестоимость доставки (BYN за 1 кг):</label>
+        <input type="number" id="costDeliveryKg" placeholder="Во сколько обходится 1 кг" value="11.00" step="0.01">
+    </div>
+    <div class="input-group">
+        <label>Себестоимость 1 юаня (BYN):</label>
+        <input type="number" id="costYuan" placeholder="По какому курсу покупаете" value="0.45" step="0.01">
+    </div>
+    
+    <!-- НОВОЕ ПОЛЕ: НАЛОГ -->
+    <div class="input-group">
+        <label>Налог с оборота (%):</label>
+        <input type="number" id="taxPercent" placeholder="Например: 10" value="10" step="0.1">
+    </div>
+
+    <!-- ЦЕНЫ ДЛЯ КЛИЕНТА -->
+    <div class="section-title">Цены для клиента (Продажа)</div>
+
+    <div class="input-group">
+        <label>Цена доставки для клиента (BYN за 1 кг):</label>
+        <input type="number" id="priceDeliveryKg" placeholder="За сколько продаете 1 кг" value="15.00" step="0.01">
+    </div>
+    <div class="input-group">
+        <label>Цена 1 юаня для клиента (BYN):</label>
+        <input type="number" id="priceYuan" placeholder="По какому курсу продаете" value="0.50" step="0.01">
+    </div>
+
+    <button onclick="calculate()">Рассчитать</button>
+
+    <!-- РЕЗУЛЬТАТЫ -->
+    <div class="result-box" id="results" style="display:none;">
+        <div class="result-item">
+            <span>Итого для клиента:</span>
+            <span id="totalClient">0 BYN</span>
+        </div>
+        <div class="result-item">
+            <span>Ваши базовые расходы:</span>
+            <span id="totalCost">0 BYN</span>
+        </div>
+        
+        <hr style="margin: 15px 0; border-style: dashed;">
+
+        <div class="result-item">
+            <span>Прибыль с доставки:</span>
+            <span id="profitDelivery">0 BYN</span>
+        </div>
+        <div class="result-item">
+            <span>Прибыль с курса юаня:</span>
+            <span id="profitYuan">0 BYN</span>
+        </div>
+        
+        <!-- НОВОЕ ПОЛЕ: ВЫЧЕЗ НАЛОГА -->
+        <div class="result-item tax-row">
+            <span>Вычет налога (<span id="taxLabel">10</span>%):</span>
+            <span id="taxAmount">- 0 BYN</span>
+        </div>
+
+        <div class="result-item result-total">
+            <span>ЧИСТАЯ ПРИБЫЛЬ:</span>
+            <span id="totalProfit">0 BYN</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        // Получаем значения из полей ввода
+        const weight = parseFloat(document.getElementById('weight').value) || 0;
+        const goodsCost = parseFloat(document.getElementById('goodsCost').value) || 0;
+
+        // Расходы (Себестоимость)
+        const costDeliveryKg = parseFloat(document.getElementById('costDeliveryKg').value) || 0;
+        const costYuan = parseFloat(document.getElementById('costYuan').value) || 0;
+        
+        // Налог
+        const taxPercent = parseFloat(document.getElementById('taxPercent').value) || 0;
+
+        // Цены для клиента
+        const priceDeliveryKg = parseFloat(document.getElementById('priceDeliveryKg').value) || 0;
+        const priceYuan = parseFloat(document.getElementById('priceYuan').value) || 0;
+
+        // 1. Расчет стоимости доставки
+        const clientDeliveryTotal = weight * priceDeliveryKg;
+        const costDeliveryTotal = weight * costDeliveryKg;
+        const profitDelivery = clientDeliveryTotal - costDeliveryTotal;
+
+        // 2. Расчет стоимости товара (конвертация)
+        const clientGoodsTotal = goodsCost * priceYuan;
+        const costGoodsTotal = goodsCost * costYuan;
+        const profitYuan = clientGoodsTotal - costGoodsTotal;
+
+        // 3. Итоговые суммы ДО вычета налога
+        const totalClient = clientDeliveryTotal + clientGoodsTotal; // Общая выручка
+        const totalCost = costDeliveryTotal + costGoodsTotal;       // Общие расходы
+        
+        // 4. Расчет налога (от суммы для клиента)
+        const taxAmount = totalClient * (taxPercent / 100);
+
+        // 5. Чистая прибыль (Прибыль - Налог)
+        // Общая прибыль = (Выручка - Расходы)
+        // Чистая = Общая прибыль - Налог
+        // Или: Выручка - Расходы - Налог
+        const totalProfit = totalClient - totalCost - taxAmount;
+
+        // Вывод результатов
+        document.getElementById('results').style.display = 'block';
+        
+        document.getElementById('totalClient').innerText = totalClient.toFixed(2) + ' BYN';
+        document.getElementById('totalCost').innerText = totalCost.toFixed(2) + ' BYN';
+        
+        document.getElementById('profitDelivery').innerText = profitDelivery.toFixed(2) + ' BYN';
+        document.getElementById('profitYuan').innerText = profitYuan.toFixed(2) + ' BYN';
+        
+        // Обновление полей налога
+        document.getElementById('taxLabel').innerText = taxPercent;
+        document.getElementById('taxAmount').innerText = '- ' + taxAmount.toFixed(2) + ' BYN';
+
+        document.getElementById('totalProfit').innerText = totalProfit.toFixed(2) + ' BYN';
+    }
+</script>
+
+</body>
+</html>
